@@ -1,0 +1,7 @@
+# Skinova paneli. Model bağımlılıkları (torch, timm, albumentations ...) skin-cancer-detection/requirements.txt içinde.
+fastapi
+uvicorn
+python-multipart
+pillow
+anthropic
+huggingface_hub

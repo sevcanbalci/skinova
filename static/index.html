@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3B">
+<title>Skinova</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ GİRİŞ ============ -->
+<section id="login-view" class="login hidden">
+  <div class="login-card">
+    <div class="login-form-side">
+      <div class="brand"><img src="logo.png" alt="" class="brand-logo"><span>Skinova</span></div>
+      <div>
+        <h1>Tekrar hoş geldiniz</h1>
+        <p class="muted">Hesabınıza giriş yapın ve yeni bir analiz başlatın.</p>
+      </div>
+      <form id="login-form" autocomplete="on">
+        <label>E-posta<input name="email" type="email" required autocomplete="username" placeholder="ornek@klinik.com"></label>
+        <label>Şifre<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
+        <div id="login-error" class="form-error" role="alert"></div>
+        <button class="btn primary wide" type="submit">Giriş yap</button>
+      </form>
+      <p class="tiny muted">Araştırma amaçlı karar destek aracıdır, tanı aracı değildir.</p>
+    </div>
+    <div class="login-art" aria-hidden="true">
+      <div class="art-orb"></div>
+      <div class="art-ring"></div>
+      <div class="art-chip c1"><span class="dot sky"></span>7 lezyon sınıfı</div>
+      <div class="art-chip c2"><span class="dot danger"></span>Melanom tarama modu</div>
+      <div class="art-chip c3"><span class="dot warn"></span>Isı haritası</div>
+      <p class="art-quote">Dermoskopi görüntüsünden saniyeler içinde karar desteği.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UYGULAMA ============ -->
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand"><img src="logo.png" alt="" class="brand-logo"><span>Skinova</span></div>
+    <nav class="nav" aria-label="Ana menü">
+      <button data-view="analysis" class="active"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Yeni Analiz</span></button>
+      <button data-view="records"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Hasta Kayıtları</span></button>
+      <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Ayarlar</span></button>
+    </nav>
+    <div class="top-right">
+      <button class="icon-btn" id="logout-btn" title="Çıkış yap" aria-label="Çıkış yap"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+      <div class="user-chip"><div class="avatar" id="user-avatar">DR</div><div class="user-text"><b id="user-name">—</b><span id="user-title">—</span></div></div>
+    </div>
+  </header>
+
+  <!-- ---------- YENİ ANALİZ ---------- -->
+  <main id="view-analysis" class="view grid3">
+    <aside class="col side">
+      <div class="card">
+        <div class="card-head"><h3>Son kayıtlar</h3><span class="muted small" id="today-count">0 bugün</span></div>
+        <ul class="patient-list" id="recent-list"></ul>
+        <button class="link-btn" data-goto="records">Tüm kayıtlar →</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Model</h3><span class="badge" id="model-badge">yükleniyor</span></div>
+        <div class="tiles" id="model-stats"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Çekim kontrolü</h3></div>
+        <ul class="checklist">
+          <li><input type="checkbox" id="ck1"><label for="ck1">Dermoskopi görüntüsü (telefon fotoğrafı değil)</label></li>
+          <li><input type="checkbox" id="ck2"><label for="ck2">Lezyon ortada ve odakta</label></li>
+          <li><input type="checkbox" id="ck3"><label for="ck3">Kıl, jel kabarcığı ve parlama az</label></li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="col main">
+      <div class="card patient-head">
+        <div class="avatar big patient" id="ph-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg></div>
+        <div class="ph-main">
+          <div class="ph-title"><h2 id="ph-name">Yeni hasta</h2><span class="badge" id="ph-status">Görüntü bekleniyor</span></div>
+          <div class="ph-meta">
+            <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span><small>Tarih</small><b id="ph-date">—</b></span></div>
+            <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><small>Model</small><b id="ph-model">—</b></span></div>
+          </div>
+        </div>
+        <div class="ph-actions">
+          <button class="square-btn" id="camera-btn" title="Kamerayla çek" aria-label="Kamerayla çek"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+          <button class="square-btn light" id="new-btn" title="Yeni analiz" aria-label="Yeni analiz"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+          <h3><span class="only-desktop">Cilt görüntüsünü buraya sürükleyin</span><span class="only-mobile">Cilt görüntüsü yükleyin</span></h3>
+          <p class="muted">JPG, PNG veya WEBP · en fazla 25 MB</p>
+          <div class="dz-buttons">
+            <button class="btn primary" id="pick-btn">Dosya seç</button>
+            <button class="btn secondary" id="camera-btn-2">Kamera / telefon</button>
+          </div>
+          <input type="file" id="file-input" accept="image/*" hidden>
+          <input type="file" id="capture-input" accept="image/*" capture="environment" hidden>
+        </div>
+        <div class="viewer hidden" id="viewer">
+          <div class="viewer-frame">
+            <img id="viewer-img" alt="Yüklenen lezyon görüntüsü">
+            <div class="seg" id="view-toggle">
+              <button data-v="orig" class="active">Orijinal</button>
+              <button data-v="cam">Isı haritası</button>
+            </div>
+            <select id="cam-class" class="cam-select hidden" aria-label="Isı haritası hangi sınıf için?"></select>
+          </div>
+          <div class="float-card" id="float-card"></div>
+        </div>
+        <div class="loading hidden" id="loading"><div class="spinner"></div><span>Analiz ediliyor…</span></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="card stat">
+          <div class="stat-top"><span class="muted small">Model güveni</span><span class="badge neutral" id="conf-badge">—</span></div>
+          <div class="stat-val" id="conf-val">—</div>
+          <div class="bar"><div class="bar-fill" id="conf-bar"></div><div class="bar-mark" id="conf-mark" title="Belirsizlik eşiği"></div></div>
+          <p class="stat-foot muted tiny" id="conf-foot">Çizgi: belirsizlik eşiği</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-top"><span class="muted small">Kötü huylu olabilen sınıflar</span><span class="badge neutral" id="mal-badge">akiec · bcc · mel</span></div>
+          <div class="stat-val" id="mal-val">—</div>
+          <div class="bar"><div class="bar-fill risk" id="mal-bar"></div></div>
+          <p class="stat-foot muted tiny">Üç sınıfın toplam olasılığı</p>
+        </div>
+      </div>
+
+      <form class="card save-bar" id="save-form">
+        <div class="save-fields">
+          <input id="patient-name" placeholder="Hasta adı soyadı" required disabled aria-label="Hasta adı soyadı">
+          <input id="patient-note" placeholder="Not (isteğe bağlı)" disabled aria-label="Not">
+        </div>
+        <button class="btn primary" id="save-btn" type="submit" disabled>Kayda ekle</button>
+      </form>
+    </section>
+
+    <aside class="col chat-col">
+      <div class="card chat" id="chat">
+        <div class="chat-head">
+          <div class="bot-icon"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></div>
+          <div class="chat-title"><b>Teknik Asistan</b><span class="muted small" id="chat-sub">Sonuç hakkında soru sorun</span></div>
+          <button class="icon-btn ghost" id="chat-clear" title="Sohbeti temizle" aria-label="Sohbeti temizle"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+        </div>
+        <div class="chat-body" id="chat-body"></div>
+        <div class="chips" id="chat-chips">
+          <button>Bu sonuç ne anlama geliyor?</button>
+          <button>Isı haritasını nasıl okumalıyım?</button>
+          <button>Tarama modu ne yapar?</button>
+          <button>Model ne kadar güvenilir?</button>
+        </div>
+        <form class="chat-input" id="chat-form">
+          <input id="chat-text" placeholder="Bir şey sorun…" autocomplete="off" aria-label="Mesaj">
+          <button class="send" type="submit" title="Gönder" aria-label="Gönder"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ---------- HASTA KAYITLARI ---------- -->
+  <main id="view-records" class="view grid-records hidden">
+    <aside class="col rec-list-col">
+      <div class="card list-card">
+        <div class="card-head"><h3>Hasta kayıtları</h3><span class="muted small" id="rec-count">0</span></div>
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rec-search" type="search" placeholder="Hasta adı, not veya tanı ara…" aria-label="Kayıtlarda ara"></label>
+        <div class="filter-seg" id="rec-filter">
+          <button data-f="all" class="active">Tümü</button>
+          <button data-f="high">Kötü huylu olabilen</button>
+          <button data-f="unsure">Belirsiz</button>
+        </div>
+        <ul class="patient-list scroll" id="rec-list"></ul>
+      </div>
+    </aside>
+    <section class="col rec-detail-col" id="rec-detail">
+      <div class="card empty-state"><h3>Bir kayıt seçin</h3><p class="muted">Listeden bir hastaya tıklayın.</p></div>
+    </section>
+  </main>
+
+  <!-- ---------- AYARLAR ---------- -->
+  <main id="view-settings" class="view grid-settings hidden">
+    <form class="card" id="profile-form">
+      <div class="card-head"><h3>Profil bilgileri</h3></div>
+      <div class="photo-row">
+        <div class="avatar xl" id="settings-avatar">DR</div>
+        <div class="photo-actions">
+          <b>Profil fotoğrafı</b>
+          <span class="muted small">JPG, PNG veya WEBP · kare olarak kırpılır</span>
+          <div class="photo-buttons">
+            <button type="button" class="btn secondary" id="avatar-pick">Fotoğraf değiştir</button>
+            <button type="button" class="btn danger-ghost" id="avatar-remove">Kaldır</button>
+          </div>
+          <input type="file" id="avatar-input" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label>Ad soyad<input name="name" required></label>
+        <label>E-posta<input name="email" type="email" required></label>
+        <label>Unvan<input name="title"></label>
+        <label>Klinik / kurum<input name="clinic"></label>
+        <label>Telefon<input name="phone" type="tel"></label>
+      </div>
+      <div class="form-foot"><span class="form-msg" id="profile-msg"></span><button class="btn primary">Kaydet</button></div>
+    </form>
+    <form class="card" id="password-form">
+      <div class="card-head"><h3>Şifre değiştir</h3></div>
+      <div class="form-grid one">
+        <label>Mevcut şifre<input name="current" type="password" required autocomplete="current-password"></label>
+        <label>Yeni şifre<input name="new" type="password" required minlength="8" autocomplete="new-password"></label>
+        <label>Yeni şifre (tekrar)<input name="again" type="password" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <div class="form-foot"><span class="form-msg" id="password-msg"></span><button class="btn primary">Şifreyi güncelle</button></div>
+    </form>
+    <form class="card" id="notify-form">
+      <div class="card-head"><h3>Bildirim tercihleri</h3></div>
+      <label class="toggle"><input type="checkbox" name="email"><span></span><div><b>E-posta bildirimleri</b><small>Kaydedilen analizlerin özeti</small></div></label>
+      <label class="toggle"><input type="checkbox" name="uncertain"><span></span><div><b>Belirsiz sonuç uyarısı</b><small>Model emin olmadığında öne çıkar</small></div></label>
+      <label class="toggle"><input type="checkbox" name="weekly"><span></span><div><b>Haftalık rapor</b><small>Haftanın analiz sayısı ve dağılımı</small></div></label>
+      <div class="form-foot"><span class="form-msg" id="notify-msg"></span><button class="btn primary">Kaydet</button></div>
+    </form>
+  </main>
+</div>
+
+<!-- Kamera penceresi -->
+<div class="modal hidden" id="camera-modal" role="dialog" aria-modal="true" aria-label="Kamerayla çek">
+  <div class="modal-card">
+    <div class="card-head"><h3>Kamerayla çek</h3><button class="icon-btn ghost" id="cam-close" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <video id="cam-video" autoplay playsinline muted></video>
+    <p class="muted small" id="cam-msg">Dermatoskop adaptörlü telefon veya kamera kullanın.</p>
+    <div class="form-foot"><button class="btn secondary" id="cam-file">Telefondan dosya seç</button><button class="btn primary" id="cam-shot">Fotoğraf çek</button></div>
+  </div>
+</div>
+
+<!-- Silme onayı -->
+<div class="modal hidden" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-card narrow">
+    <div class="confirm-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></div>
+    <h3 id="confirm-title">Kaydı sil</h3>
+    <p class="muted" id="confirm-text"></p>
+    <div class="form-foot"><button class="btn secondary" id="confirm-no">Vazgeç</button><button class="btn danger" id="confirm-yes">Kalıcı olarak sil</button></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

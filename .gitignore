@@ -1,0 +1,17 @@
+# Hasta verisi, görüntüler, profil fotoğrafları ve veritabanı: asla paylaşılmaz
+/data/
+
+# Gizli anahtarlar
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
